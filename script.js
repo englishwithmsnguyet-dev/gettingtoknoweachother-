@@ -51,7 +51,8 @@ document.addEventListener('DOMContentLoaded', () => {
             "Võ Huỳnh Thảo Nguyên", "Đặng Dũ Nguyên", "Nguyễn Gia Nguyễn", "Trương Thị Thảo Như",
             "Huỳnh Nhật Phát", "Nguyễn Huỳnh Thanh Sơn", "Thái Nhựt Thịnh", "Trần Nguyễn Huỳnh Trâm",
             "Nguyễn Thị Tường Vi", "Lê Tường Vy", "Bùi Ngọc Như Ý"
-        ]
+        ],
+        
     };
 
     const allowedClasses = ['CB211', 'CB213', 'ONB103', 'B212', 'CB219', 'CB220', 'CB210'];
@@ -143,6 +144,16 @@ document.addEventListener('DOMContentLoaded', () => {
         const normName = normalizeStr(rawName);
 
         // Check Teacher access
+        const isGiaTue = normName.includes('gia tue') || normName.replace(/\s+/g, '').includes('giatue');
+        if (isGiaTue || studentClass === 'B2') {
+            if (loginError) {
+                loginError.textContent = 'Tài khoản học viên "Gia Tuệ" hiện đã bị KHÓA! Vui lòng liên hệ Giáo viên (Cô Nguyệt).';
+                loginError.style.display = 'block';
+            }
+            if (studentInput) studentInput.focus();
+            return;
+        }
+
         const isTeacher = teacherClasses.includes(studentClass) ||
                           normName.includes('ptmn') || 
                           normName.includes('co nguyet') || 
@@ -158,7 +169,10 @@ document.addEventListener('DOMContentLoaded', () => {
         } else if (allowedClasses.includes(studentClass)) {
             // Strict check against class student roster
             const roster = CLASS_STUDENTS[studentClass] || [];
-            const matchedStudent = roster.find(s => normalizeStr(s) === normName);
+            const matchedStudent = roster.find(s => {
+                const normS = normalizeStr(s);
+                return normS === normName || normName.endsWith(' ' + normS) || normS.endsWith(' ' + normName);
+            });
             if (!matchedStudent) {
                 classError.textContent = `Họ và tên không thuộc danh sách học viên lớp ${studentClass}. Vui lòng kiểm tra lại!`;
                 classError.style.display = 'block';
@@ -166,7 +180,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 nameInput.focus();
                 return;
             }
-            finalName = matchedStudent;
+            finalName = (studentClass === 'B2' && rawName.trim().length > matchedStudent.length) ? rawName.trim() : matchedStudent;
         } else {
             classError.textContent = 'Mã lớp không hợp lệ. Vui lòng kiểm tra lại!';
             classError.style.display = 'block';
